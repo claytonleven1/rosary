@@ -37,14 +37,14 @@ main{display:grid;grid-template-rows:minmax(0,29fr) minmax(0,71fr);min-height:0}
 #side{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #card{overflow-y:auto;padding:20px max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left));touch-action:pan-y}
 #card>div{max-width:640px;margin:0 auto}
-.ctx{color:var(--rose);font-weight:600;font-size:14px;margin:0 0 2px}
-h2{font:600 34px/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
-.meta{color:var(--soft);font-size:14px;margin:0 0 16px}
+.ctx{color:var(--rose);font-weight:600;font-size:calc(14px*var(--fs,1));margin:0 0 2px}
+h2{font:600 calc(34px*var(--fs,1))/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
+.meta{color:var(--soft);font-size:calc(14px*var(--fs,1));margin:0 0 16px}
 .sc{margin:-6px 0 16px;background:var(--chip);border-radius:12px;padding:0 14px}
 .sc summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--rose);cursor:pointer}
-.sc p{font:500 19px/1.5 'Cormorant Garamond',Georgia,serif;margin:0 0 14px}
+.sc p{font:500 calc(19px*var(--fs,1))/1.5 'Cormorant Garamond',Georgia,serif;margin:0 0 14px}
 .sc sup{font:600 11px Inter,sans-serif;color:var(--soft);margin:0 3px 0 4px}
-.sea{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:15px;margin:-6px 0 16px}
+.sea{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:calc(15px*var(--fs,1));margin:-6px 0 16px}
 .sched{max-width:640px;margin:16px auto 0;font-size:14px}
 .sched h4{font:600 15px Inter,sans-serif;margin:0 0 6px}
 .sched ul{list-style:none;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 16px}
@@ -53,9 +53,9 @@ h2{font:600 34px/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
 .note{max-width:640px;margin:8px auto 0;font-size:13px;color:var(--soft)}
 .meta b{font-weight:500;color:var(--ink)}
 .pr{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
-h3{font:600 15px/1.3 Inter,sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-h3 span{color:var(--rose);font-size:22px;font-family:'Cormorant Garamond',serif;font-weight:600}
-.tx{font:500 21px/1.45 'Cormorant Garamond',Georgia,serif;margin:0 0 14px}
+h3{font:600 calc(15px*var(--fs,1))/1.3 Inter,sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+h3 span{color:var(--rose);font-size:calc(22px*var(--fs,1));font-family:'Cormorant Garamond',serif;font-weight:600}
+.tx{font:500 calc(21px*var(--fs,1))/1.45 'Cormorant Garamond',Georgia,serif;margin:0 0 14px}
 .tx.vr{font-style:italic}
 .dots{display:flex;gap:6px;margin:2px 0 14px}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
@@ -63,6 +63,9 @@ h3 span{color:var(--rose);font-size:22px;font-family:'Cormorant Garamond',serif;
 #opts{display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--line);padding-top:12px;margin-top:20px;font-size:14px;color:var(--soft)}
 #opts label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 #opts input{width:20px;height:20px;accent-color:var(--rose)}
+#size{display:flex;align-items:center;gap:6px}
+#size button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+#size button.up{font-size:20px}
 #reset{margin-left:auto;background:none;border:0;color:var(--soft);font:500 14px Inter,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline}
 #reset.arm{color:var(--rose)}
 nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:10px;padding:10px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--bg)}
@@ -75,7 +78,7 @@ button:disabled{opacity:.4;cursor:default}
 .done h2{font-size:44px}
 .done .big{font:600 64px/1 'Cormorant Garamond',serif;color:var(--rose);margin:10px 0 0}
 @media(max-width:520px){#sets small{display:none}#sets button{padding:0 11px}h1{font-size:26px}}
-@media(min-width:820px){main{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#beads{padding:20px}h2{font-size:44px}.tx{font-size:23px}}
+@media(min-width:820px){main{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#beads{padding:20px}h2{font-size:calc(44px*var(--fs,1))}.tx{font-size:calc(23px*var(--fs,1))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -91,6 +94,7 @@ button:disabled{opacity:.4;cursor:default}
       <div id="opts" style="max-width:640px;margin-inline:auto">
         <label><input type="checkbox" id="fatima" checked> Fatima prayer</label>
         <label><input type="checkbox" id="words" checked> Show prayer words</label>
+        <div id="size" role="group" aria-label="Text size">Text size <button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="larger" class="up" aria-label="Larger text">A</button></div>
         <button id="reset" type="button">Start over</button>
       </div>
       <div class="sched" id="sched"><h4>Which mysteries on which day</h4>
@@ -122,6 +126,7 @@ sorrowful:{n:"Sorrowful",days:"Tue · Fri",m:[["The Agony in the Garden","Matthe
 glorious:{n:"Glorious",days:"Wed · Sun",m:[["The Resurrection","Matthew 28:1–10","Faith"],["The Ascension","Acts 1:6–11","Hope"],["The Descent of the Holy Spirit","Acts 2:1–13","Love of God"],["The Assumption of Mary","Revelation 12:1–6","Grace of a holy death"],["The Coronation of Mary","Revelation 12:1","Trust in Mary's intercession"]]},
 luminous:{n:"Luminous",days:"Thu",m:[["The Baptism in the Jordan","Matthew 3:13–17","Openness to the Holy Spirit"],["The Wedding at Cana","John 2:1–11","To Jesus through Mary"],["The Proclamation of the Kingdom","Mark 1:14–15","Repentance"],["The Transfiguration","Matthew 17:1–8","Desire for holiness"],["The Institution of the Eucharist","Luke 22:14–20","Adoration"]]}
 };
+const SIZES=[0.85,1,1.15,1.3,1.5,1.75];
 const DAY=["glorious","joyful","sorrowful","glorious","luminous","sorrowful","joyful"];
 const dd=(y,m,d)=>new Date(y,m,d);
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return dd(y,mo-1,da)}
@@ -201,6 +206,7 @@ function render(){
   const set=SETS[st.set];
   $("sets").innerHTML=Object.entries(SETS).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${k===st.set}">${v.n}<small>${v.days}</small></button>`).join("");
   $("fatima").checked=st.fatima;$("words").checked=st.words;
+  const fi=Math.max(0,Math.min(SIZES.length-1,st.fs??1));document.documentElement.style.setProperty("--fs",SIZES[fi]);$("smaller").disabled=fi===0;$("larger").disabled=fi===SIZES.length-1;
   const b=$("body");
   if(st.i>=S.length){const n=streak();
     b.innerHTML=`<div class="done"><p class="ctx">${esc(set.n)} Mysteries</p><h2>Your rosary is complete</h2><p class="meta">May the peace of Christ be with you.</p>${n>1?`<p class="big">${n}</p><p class="meta">days in a row</p>`:""}<p class="meta">${st.days.length} ${st.days.length===1?"day":"days"} with a completed rosary</p></div>`;
@@ -233,6 +239,8 @@ $("sets").onclick=e=>{const t=e.target.closest("button");if(t){st.set=t.dataset.
 svg.onclick=e=>{const g=e.target.closest(".bd");if(g){const b=g.dataset.b;go(b==="cross"&&st.i>=first.medal?S.length-1:first[b])}};
 $("fatima").onchange=e=>{st.fatima=e.target.checked;render()};
 $("words").onchange=e=>{st.words=e.target.checked;render()};
+const resize=d=>{const t=$("card").scrollTop;st.fs=Math.max(0,Math.min(SIZES.length-1,(st.fs??1)+d));render();$("card").scrollTop=t};
+$("smaller").onclick=()=>resize(-1);$("larger").onclick=()=>resize(1);
 let armT;$("reset").onclick=e=>{const r=e.currentTarget;if(r.classList.contains("arm")){clearTimeout(armT);r.classList.remove("arm");r.textContent="Start over";st.i=0;render()}else{r.classList.add("arm");r.textContent="Tap again to start over";armT=setTimeout(()=>{r.classList.remove("arm");r.textContent="Start over"},3000)}};
 addEventListener("keydown",e=>{if(e.target.closest("input,button"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();$("next").click()}if(e.key==="ArrowLeft")$("back").click()});
 let sx=null,sy=0;const card=$("card");

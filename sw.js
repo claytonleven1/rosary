@@ -1,6 +1,6 @@
 // Offline support: the page is fetched fresh when online (so updates arrive) and
 // served from the cache when offline. Fonts are cached the first time they load.
-const CACHE = "rosary-v1";
+const CACHE = "rosary-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

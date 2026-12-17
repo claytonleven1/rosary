@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rosary">
+<meta name="theme-color" content="#1b3478">
+<title>Holy Rosary</title>
+<meta name="claude:search" content="A guided Catholic rosary for praying on a phone. You tap through each prayer bead by bead on a drawn rosary, with the day's mysteries (Joyful, Sorrowful, Glorious, Luminous), following the seasonal Sunday custom for Advent, Christmas and Lent, the scripture passage for each mystery from the Catholic New American Bible (NABRE), and full prayer texts. Deep blue panel with pearl beads that turn rose as they are prayed; also known as a rosary counter or rosary guide.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1530);--ink:light-dark(#151a2b,#eef0f8);--soft:light-dark(#5a6078,#a9afc6);
+--lap:light-dark(#1b3478,#101f4d);--lap2:light-dark(#2a4da6,#1a2f6e);
+--rose:#e2416b;--petal:#f5a9bd;--pearl:#f6f1e7;--gold:#e0b45a;--line:light-dark(#e6e8f0,#26305a);--chip:light-dark(#eef1fa,#18224a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{background:var(--lap);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+h1{font:600 30px/1.05 'Cormorant Garamond',Georgia,serif;margin:0;flex:1 1 auto}
+#sets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+#sets button{flex:none;border:1px solid #ffffff40;background:transparent;color:#fff;font:500 14px Inter,sans-serif;padding:0 12px;height:36px;border-radius:18px;cursor:pointer}
+#sets button[aria-pressed=true]{background:#fff;color:var(--lap);border-color:#fff}
+#sets small{opacity:.7;font-weight:400;margin-left:4px}
+main{display:grid;grid-template-rows:minmax(0,29fr) minmax(0,71fr);min-height:0}
+#beads{background:linear-gradient(var(--lap),var(--lap2));display:grid;place-items:center;padding:6px 16px 10px;min-height:0;position:relative;overflow:hidden}
+#beads svg{position:absolute;top:8px;bottom:12px;left:16px;right:16px;width:calc(100% - 32px);height:calc(100% - 20px);display:block}
+#prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff26}
+#prog i{display:block;height:100%;background:var(--rose);transition:width .3s}
+.bd{cursor:pointer;transition:fill .25s}
+#side{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#card{overflow-y:auto;padding:20px max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left));touch-action:pan-y}
+#card>div{max-width:640px;margin:0 auto}
+.ctx{color:var(--rose);font-weight:600;font-size:14px;margin:0 0 2px}
+h2{font:600 34px/1.05 'Cormorant Garamond',Georgia,serif;margin:0 0 6px}
+.meta{color:var(--soft);font-size:14px;margin:0 0 16px}
+.sc{margin:-6px 0 16px;background:var(--chip);border-radius:12px;padding:0 14px}
+.sc summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--rose);cursor:pointer}
+.sc p{font:500 19px/1.5 'Cormorant Garamond',Georgia,serif;margin:0 0 14px}
+.sc sup{font:600 11px Inter,sans-serif;color:var(--soft);margin:0 3px 0 4px}
+.sea{background:var(--chip);border-radius:12px;padding:10px 14px;font-size:15px;margin:-6px 0 16px}
+.sched{max-width:640px;margin:16px auto 0;font-size:14px}
+.sched h4{font:600 15px Inter,sans-serif;margin:0 0 6px}
+.sched ul{list-style:none;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 16px}
+.sched li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+.sched li b{font-weight:600}
+.note{max-width:640px;margin:8px auto 0;font-size:13px;color:var(--soft)}
+.meta b{font-weight:500;color:var(--ink)}
+.pr{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+h3{font:600 15px/1.3 Inter,sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+h3 span{color:var(--rose);font-size:22px;font-family:'Cormorant Garamond',serif;font-weight:600}
+.tx{font:500 21px/1.45 'Cormorant Garamond',Georgia,serif;margin:0 0 14px}
+.tx.vr{font-style:italic}
+.dots{display:flex;gap:6px;margin:2px 0 14px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--petal)}.dots i.c{background:var(--rose)}
+#opts{display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--line);padding-top:12px;margin-top:20px;font-size:14px;color:var(--soft)}
+#opts label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#opts input{width:20px;height:20px;accent-color:var(--rose)}
+#reset{margin-left:auto;background:none;border:0;color:var(--soft);font:500 14px Inter,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline}
+#reset.arm{color:var(--rose)}
+nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:10px;padding:10px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--bg)}
+nav button{height:54px;border-radius:14px;font:600 17px Inter,sans-serif;cursor:pointer;border:0}
+#back{background:var(--chip);color:var(--ink)}
+#next{background:var(--rose);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.done{text-align:center;padding-top:10px}
+.done h2{font-size:44px}
+.done .big{font:600 64px/1 'Cormorant Garamond',serif;color:var(--rose);margin:10px 0 0}
+@media(max-width:520px){#sets small{display:none}#sets button{padding:0 11px}h1{font-size:26px}}
+@media(min-width:820px){main{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#beads{padding:20px}h2{font-size:44px}.tx{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Holy Rosary</h1>
+  <div id="sets" role="group" aria-label="Mysteries"></div>
+</header>
+<main>
+  <div id="beads"><svg id="svg" viewBox="22 6 256 462" role="img" aria-label="Rosary beads. Tap a bead to jump to it."></svg><div id="prog"><i></i></div></div>
+  <div id="side">
+    <div id="card" aria-live="polite"><div id="body"></div>
+      <div id="opts" style="max-width:640px;margin-inline:auto">
+        <label><input type="checkbox" id="fatima" checked> Fatima prayer</label>
+        <label><input type="checkbox" id="words" checked> Show prayer words</label>
+        <button id="reset" type="button">Start over</button>
+      </div>
+      <div class="sched" id="sched"><h4>Which mysteries on which day</h4>
+        <ul><li>Monday <b>Joyful</b></li><li>Tuesday <b>Sorrowful</b></li><li>Wednesday <b>Glorious</b></li><li>Thursday <b>Luminous</b></li><li>Friday <b>Sorrowful</b></li><li>Saturday <b>Joyful</b></li><li>Sunday <b>Glorious</b></li></ul>
+        <ul style="grid-template-columns:minmax(0,1fr)"><li>Sundays of Advent and Christmas <b>Joyful</b></li><li>Sundays of Lent <b>Sorrowful</b></li></ul>
+        <p class="note" style="margin:0">The weekly schedule is the one St. John Paul II proposed in <i>Rosarium Virginis Mariae</i> (2002). The Sunday changes in Advent, Christmas and Lent are a widespread custom, which this app follows when it chooses today's mysteries. Any set may be prayed on any day.</p></div>
+      <div id="legal"><p class="note">Scripture references follow the New American Bible, Revised Edition (NABRE), the Catholic translation approved by the U.S. bishops and read at Mass in the United States. The prayers are the traditional English texts the USCCB gives for the Rosary.</p>
+      <p class="note">Scripture texts in this work are taken from the New American Bible, revised edition © 2010, 1991, 1986, 1970 Confraternity of Christian Doctrine, Washington, D.C. and are used by permission of the copyright owner. All Rights Reserved.</p></div>
+    </div>
+    <nav><button id="back" type="button">Back</button><button id="next" type="button">Next</button></nav>
+  </div>
+</main>
+<script>
+{
+const P={
+sign:["Sign of the Cross","In the name of the Father, and of the Son, and of the Holy Spirit. Amen."],
+creed:["Apostles' Creed","I believe in God, the Father almighty, Creator of heaven and earth, and in Jesus Christ, his only Son, our Lord, who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died and was buried; he descended into hell; on the third day he rose again from the dead; he ascended into heaven, and is seated at the right hand of God the Father almighty; from there he will come to judge the living and the dead. I believe in the Holy Spirit, the holy catholic Church, the communion of saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen."],
+our:["Our Father","Our Father, who art in heaven, hallowed be thy name; thy kingdom come, thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen."],
+hm:["Hail Mary","Hail Mary, full of grace, the Lord is with thee. Blessed art thou amongst women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen."],
+glory:["Glory Be","Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen."],
+fatima:["Fatima Prayer","O my Jesus, forgive us our sins, save us from the fires of hell; lead all souls to heaven, especially those in most need of thy mercy."],
+queen:["Hail, Holy Queen","Hail, holy Queen, Mother of mercy, our life, our sweetness and our hope. To thee do we cry, poor banished children of Eve; to thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious advocate, thine eyes of mercy toward us, and after this our exile show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary."],
+vr:["","V. Pray for us, O holy Mother of God.\nR. That we may be made worthy of the promises of Christ."],
+close:["Closing Prayer","Let us pray. O God, whose only begotten Son, by his life, death, and resurrection, has purchased for us the rewards of eternal life, grant, we beseech thee, that while meditating on these mysteries of the most holy Rosary of the Blessed Virgin Mary, we may imitate what they contain and obtain what they promise, through the same Christ our Lord. Amen."]
+};
+const SETS={
+joyful:{n:"Joyful",days:"Mon · Sat",m:[["The Annunciation","Luke 1:26–38","Humility"],["The Visitation","Luke 1:39–56","Love of neighbor"],["The Nativity","Luke 2:1–20","Poverty of spirit"],["The Presentation in the Temple","Luke 2:22–38","Obedience"],["The Finding in the Temple","Luke 2:41–52","Joy in finding Jesus"]]},
+sorrowful:{n:"Sorrowful",days:"Tue · Fri",m:[["The Agony in the Garden","Matthew 26:36–46","Sorrow for sin"],["The Scourging at the Pillar","Mark 15:15","Purity"],["The Crowning with Thorns","Matthew 27:27–31","Courage"],["The Carrying of the Cross","John 19:16–17","Patience"],["The Crucifixion","Luke 23:33–46","Perseverance"]]},
+glorious:{n:"Glorious",days:"Wed · Sun",m:[["The Resurrection","Matthew 28:1–10","Faith"],["The Ascension","Acts 1:6–11","Hope"],["The Descent of the Holy Spirit","Acts 2:1–13","Love of God"],["The Assumption of Mary","Revelation 12:1–6","Grace of a holy death"],["The Coronation of Mary","Revelation 12:1","Trust in Mary's intercession"]]},
+luminous:{n:"Luminous",days:"Thu",m:[["The Baptism in the Jordan","Matthew 3:13–17","Openness to the Holy Spirit"],["The Wedding at Cana","John 2:1–11","To Jesus through Mary"],["The Proclamation of the Kingdom","Mark 1:14–15","Repentance"],["The Transfiguration","Matthew 17:1–8","Desire for holiness"],["The Institution of the Eucharist","Luke 22:14–20","Adoration"]]}
+};
+const DAY=["glorious","joyful","sorrowful","glorious","luminous","sorrowful","joyful"];
+const dd=(y,m,d)=>new Date(y,m,d);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return dd(y,mo-1,da)}
+function season(t){const y=t.getFullYear(),d=dd(y,t.getMonth(),t.getDate());
+  const d3=dd(y,11,3),adv=dd(y,11,3-d3.getDay());
+  if(d>=dd(y,11,25))return"christmas";if(d>=adv)return"advent";
+  const j2=dd(y,0,2).getDay(),ep=2+(7-j2)%7,bap=ep>=7?dd(y,0,ep+1):dd(y,0,ep+7);
+  if(d<=bap)return"christmas";
+  const ea=easter(y),ash=dd(y,ea.getMonth(),ea.getDate()-46);
+  if(d>=ash&&d<ea)return"lent";return""}
+const pick=t=>{const w=t.getDay(),se=season(t);return w?DAY[w]:se==="lent"?"sorrowful":se?"joyful":"glorious"};
+const SNOTE={advent:"Advent: on Sundays, many pray the Joyful Mysteries in place of the Glorious.",christmas:"Christmas season: on Sundays, many pray the Joyful Mysteries in place of the Glorious.",lent:"Lent: on Sundays, many pray the Sorrowful Mysteries in place of the Glorious."};
+const ORD=["First","Second","Third","Fourth","Fifth"];
+const INT=["For an increase of faith","For an increase of hope","For an increase of charity"];
+
+/* steps */
+const S=[{k:"sign",b:"cross"},{k:"creed",b:"cross"},{k:"our",b:"pA"}];
+for(let j=0;j<3;j++)S.push({k:"hm",b:"p"+(j+1),n:j,of:3});
+S.push({k:"glory",b:"pB"});
+for(let d=0;d<5;d++){
+  S.push({k:"our",b:d?"L"+(d*11-1):"pB",d});
+  for(let j=0;j<10;j++)S.push({k:"hm",b:"L"+(d*11+j),d,n:j,of:10});
+  S.push({k:"glory",b:d<4?"L"+(d*11+10):"medal",d});
+}
+S.push({k:"queen",b:"medal"},{k:"close",b:"medal"},{k:"sign",b:"cross",end:1});
+const first={},last={};S.forEach((s,i)=>{if(!(s.b in first))first[s.b]=i;last[s.b]=i});
+
+/* geometry */
+const G={},cx=150,cy=138,rx=118,ry=124;
+G.medal=[150,cy+ry+14,0];
+[["pB",300,8],["p3",322,5.5],["p2",338,5.5],["p1",354,5.5],["pA",378,8]].forEach(([k,y,r])=>G[k]=[150,y,r]);
+G.cross=[150,425,0];
+{const rs=[];for(let i=0;i<54;i++)rs.push(i%11==10?8:5.5);
+ const w=rs.map(r=>2*r+3.2),tot=w.reduce((a,b)=>a+b,0),gap=12*Math.PI/180,span=2*Math.PI-2*gap;let acc=0;
+ rs.forEach((r,i)=>{acc+=w[i];const ang=Math.PI/2+gap+(acc-w[i]/2)/tot*span;G["L"+i]=[cx-rx*Math.cos(ang),cy+ry*Math.sin(ang),r]})}
+
+/* state */
+const KEY="rosary.v1";let st={set:pick(new Date()),i:0,fatima:true,words:true,days:[],day:""};
+const load=d=>{if(d&&typeof d==="object")st=Object.assign(st,d)};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+if(st.day!==today()){st.day=today();if(st.i===0||st.i>=S.length){st.i=0;st.set=pick(new Date())}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+
+const $=id=>document.getElementById(id),svg=$("svg"),NS="http://www.w3.org/2000/svg";
+const SCR=/*SCR*/{"Luke 1:26–38": [[26, "In the sixth month, the angel Gabriel was sent from God to a town of Galilee called Nazareth,"], [27, "to a virgin betrothed to a man named Joseph, of the house of David, and the virgin’s name was Mary."], [28, "And coming to her, he said, “Hail, favored one! The Lord is with you.”"], [29, "But she was greatly troubled at what was said and pondered what sort of greeting this might be."], [30, "Then the angel said to her, “Do not be afraid, Mary, for you have found favor with God."], [31, "Behold, you will conceive in your womb and bear a son, and you shall name him Jesus."], [32, "He will be great and will be called Son of the Most High, and the Lord God will give him the throne of David his father,"], [33, "and he will rule over the house of Jacob forever, and of his kingdom there will be no end.”"], [34, "But Mary said to the angel, “How can this be, since I have no relations with a man?”"], [35, "And the angel said to her in reply, “The holy Spirit will come upon you, and the power of the Most High will overshadow you. Therefore the child to be born will be called holy, the Son of God."], [36, "And behold, Elizabeth, your relative, has also conceived a son in her old age, and this is the sixth month for her who was called barren;"], [37, "for nothing will be impossible for God.”"], [38, "Mary said, “Behold, I am the handmaid of the Lord. May it be done to me according to your word.” Then the angel departed from her."]], "Luke 1:39–56": [[39, "During those days Mary set out and traveled to the hill country in haste to a town of Judah,"], [40, "where she entered the house of Zechariah and greeted Elizabeth."], [41, "When Elizabeth heard Mary’s greeting, the infant leaped in her womb, and Elizabeth, filled with the holy Spirit,"], [42, "cried out in a loud voice and said, “Most blessed are you among women, and blessed is the fruit of your womb."], [43, "And how does this happen to me, that the mother of my Lord should come to me?"], [44, "For at the moment the sound of your greeting reached my ears, the infant in my womb leaped for joy."], [45, "Blessed are you who believed that what was spoken to you by the Lord would be fulfilled.”"], [46, "And Mary said:\n“My soul proclaims the greatness of the Lord;\n"], [47, "my spirit rejoices in God my savior.\n"], [48, "For he has looked upon his handmaid’s lowliness;\nbehold, from now on will all ages call me blessed.\n"], [49, "The Mighty One has done great things for me,\nand holy is his name.\n"], [50, "His mercy is from age to age\nto those who fear him.\n"], [51, "He has shown might with his arm,\ndispersed the arrogant of mind and heart.\n"], [52, "He has thrown down the rulers from their thrones\nbut lifted up the lowly.\n"], [53, "The hungry he has filled with good things;\nthe rich he has sent away empty.\n"], [54, "He has helped Israel his servant,\nremembering his mercy,\n"], [55, "according to his promise to our fathers,\nto Abraham and to his descendants forever.”"], [56, "Mary remained with her about three months and then returned to her home."]], "Luke 2:1–20": [[1, "In those days a decree went out from Caesar Augustus that the whole world should be enrolled."], [2, "This was the first enrollment, when Quirinius was governor of Syria."], [3, "So all went to be enrolled, each to his own town."], [4, "And Joseph too went up from Galilee from the town of Nazareth to Judea, to the city of David that is called Bethlehem, because he was of the house and family of David,"], [5, "to be enrolled with Mary, his betrothed, who was with child."], [6, "While they were there, the time came for her to have her child,"], [7, "and she gave birth to her firstborn son. She wrapped him in swaddling clothes and laid him in a manger, because there was no room for them in the inn."], [8, "Now there were shepherds in that region living in the fields and keeping the night watch over their flock."], [9, "The angel of the Lord appeared to them and the glory of the Lord shone around them, and they were struck with great fear."], [10, "The angel said to them, “Do not be afraid; for behold, I proclaim to you good news of great joy that will be for all the people."], [11, "For today in the city of David a savior has been born for you who is Messiah and Lord."], [12, "And this will be a sign for you: you will find an infant wrapped in swaddling clothes and lying in a manger.”"], [13, "And suddenly there was a multitude of the heavenly host with the angel, praising God and saying:\n"], [14, "“Glory to God in the highest\nand on earth peace to those on whom his favor rests.”"], [15, "When the angels went away from them to heaven, the shepherds said to one another, “Let us go, then, to Bethlehem to see this thing that has taken place, which the Lord has made known to us.”"], [16, "So they went in haste and found Mary and Joseph, and the infant lying in the manger."], [17, "When they saw this, they made known the message that had been told them about this child."], [18, "All who heard it were amazed by what had been told them by the shepherds."], [19, "And Mary kept all these things, reflecting on them in her heart."], [20, "Then the shepherds returned, glorifying and praising God for all they had heard and seen, just as it had been told to them."]], "Luke 2:22–38": [[22, "When the days were completed for their purification according to the law of Moses, they took him up to Jerusalem to present him to the Lord,"], [23, "just as it is written in the law of the Lord, “Every male that opens the womb shall be consecrated to the Lord,”"], [24, "and to offer the sacrifice of “a pair of turtledoves or two young pigeons,” in accordance with the dictate in the law of the Lord."], [25, "Now there was a man in Jerusalem whose name was Simeon. This man was righteous and devout, awaiting the consolation of Israel, and the holy Spirit was upon him."], [26, "It had been revealed to him by the holy Spirit that he should not see death before he had seen the Messiah of the Lord."], [27, "He came in the Spirit into the temple; and when the parents brought in the child Jesus to perform the custom of the law in regard to him,"], [28, "he took him into his arms and blessed God, saying:\n"], [29, "“Now, Master, you may let your servant go\nin peace, according to your word,\n"], [30, "for my eyes have seen your salvation,\n"], [31, "which you prepared in sight of all the peoples,\n"], [32, "a light for revelation to the Gentiles,\nand glory for your people Israel.”"], [33, "The child’s father and mother were amazed at what was said about him;"], [34, "and Simeon blessed them and said to Mary his mother, “Behold, this child is destined for the fall and rise of many in Israel, and to be a sign that will be contradicted"], [35, "(and you yourself a sword will pierce) so that the thoughts of many hearts may be revealed.”"], [36, "There was also a prophetess, Anna, the daughter of Phanuel, of the tribe of Asher. She was advanced in years, having lived seven years with her husband after her marriage,"], [37, "and then as a widow until she was eighty-four. She never left the temple, but worshiped night and day with fasting and prayer."], [38, "And coming forward at that very time, she gave thanks to God and spoke about the child to all who were awaiting the redemption of Jerusalem."]], "Luke 2:41–52": [[41, "Each year his parents went to Jerusalem for the feast of Passover,"], [42, "and when he was twelve years old, they went up according to festival custom."], [43, "After they had completed its days, as they were returning, the boy Jesus remained behind in Jerusalem, but his parents did not know it."], [44, "Thinking that he was in the caravan, they journeyed for a day and looked for him among their relatives and acquaintances,"], [45, "but not finding him, they returned to Jerusalem to look for him."], [46, "After three days they found him in the temple, sitting in the midst of the teachers, listening to them and asking them questions,"], [47, "and all who heard him were astounded at his understanding and his answers."], [48, "When his parents saw him, they were astonished, and his mother said to him, “Son, why have you done this to us? Your father and I have been looking for you with great anxiety.”"], [49, "And he said to them, “Why were you looking for me? Did you not know that I must be in my Father’s house?”"], [50, "But they did not understand what he said to them."], [51, "He went down with them and came to Nazareth, and was obedient to them; and his mother kept all these things in her heart."], [52, "And Jesus advanced [in] wisdom and age and favor before God and man."]], "Matthew 26:36–46": [[36, "Then Jesus came with them to a place called Gethsemane, and he said to his disciples, “Sit here while I go over there and pray.”"], [37, "He took along Peter and the two sons of Zebedee, and began to feel sorrow and distress."], [38, "Then he said to them, “My soul is sorrowful even to death. Remain here and keep watch with me.”"], [39, "He advanced a little and fell prostrate in prayer, saying, “My Father, if it is possible, let this cup pass from me; yet, not as I will, but as you will.”"], [40, "When he returned to his disciples he found them asleep. He said to Peter, “So you could not keep watch with me for one hour?"], [41, "Watch and pray that you may not undergo the test. The spirit is willing, but the flesh is weak.”"], [42, "Withdrawing a second time, he prayed again, “My Father, if it is not possible that this cup pass without my drinking it, your will be done!”"], [43, "Then he returned once more and found them asleep, for they could not keep their eyes open."], [44, "He left them and withdrew again and prayed a third time, saying the same thing again."], [45, "Then he returned to his disciples and said to them, “Are you still sleeping and taking your rest? Behold, the hour is at hand when the Son of Man is to be handed over to sinners."], [46, "Get up, let us go. Look, my betrayer is at hand.”"]], "Mark 15:15": [[15, "So Pilate, wishing to satisfy the crowd, released Barabbas to them and, after he had Jesus scourged, handed him over to be crucified."]], "Matthew 27:27–31": [[27, "Then the soldiers of the governor took Jesus inside the praetorium and gathered the whole cohort around him."], [28, "They stripped off his clothes and threw a scarlet military cloak about him."], [29, "Weaving a crown out of thorns, they placed it on his head, and a reed in his right hand. And kneeling before him, they mocked him, saying, “Hail, King of the Jews!”"], [30, "They spat upon him and took the reed and kept striking him on the head."], [31, "And when they had mocked him, they stripped him of the cloak, dressed him in his own clothes, and led him off to crucify him."]], "John 19:16–17": [[16, "Then he handed him over to them to be crucified. So they took Jesus,"], [17, "and carrying the cross himself he went out to what is called the Place of the Skull, in Hebrew, Golgotha."]], "Luke 23:33–46": [[33, "When they came to the place called the Skull, they crucified him and the criminals there, one on his right, the other on his left."], [34, "[Then Jesus said, “Father, forgive them, they know not what they do.”] They divided his garments by casting lots."], [35, "The people stood by and watched; the rulers, meanwhile, sneered at him and said, “He saved others, let him save himself if he is the chosen one, the Messiah of God.”"], [36, "Even the soldiers jeered at him. As they approached to offer him wine"], [37, "they called out, “If you are King of the Jews, save yourself.”"], [38, "Above him there was an inscription that read, “This is the King of the Jews.”"], [39, "Now one of the criminals hanging there reviled Jesus, saying, “Are you not the Messiah? Save yourself and us.”"], [40, "The other, however, rebuking him, said in reply, “Have you no fear of God, for you are subject to the same condemnation?"], [41, "And indeed, we have been condemned justly, for the sentence we received corresponds to our crimes, but this man has done nothing criminal.”"], [42, "Then he said, “Jesus, remember me when you come into your kingdom.”"], [43, "He replied to him, “Amen, I say to you, today you will be with me in Paradise.”"], [44, "It was now about noon and darkness came over the whole land until three in the afternoon"], [45, "because of an eclipse of the sun. Then the veil of the temple was torn down the middle."], [46, "Jesus cried out in a loud voice, “Father, into your hands I commend my spirit”; and when he had said this he breathed his last."]], "Matthew 28:1–10": [[1, "After the sabbath, as the first day of the week was dawning, Mary Magdalene and the other Mary came to see the tomb."], [2, "And behold, there was a great earthquake; for an angel of the Lord descended from heaven, approached, rolled back the stone, and sat upon it."], [3, "His appearance was like lightning and his clothing was white as snow."], [4, "The guards were shaken with fear of him and became like dead men."], [5, "Then the angel said to the women in reply, “Do not be afraid! I know that you are seeking Jesus the crucified."], [6, "He is not here, for he has been raised just as he said. Come and see the place where he lay."], [7, "Then go quickly and tell his disciples, ‘He has been raised from the dead, and he is going before you to Galilee; there you will see him.’ Behold, I have told you.”"], [8, "Then they went away quickly from the tomb, fearful yet overjoyed, and ran to announce this to his disciples."], [9, "And behold, Jesus met them on their way and greeted them. They approached, embraced his feet, and did him homage."], [10, "Then Jesus said to them, “Do not be afraid. Go tell my brothers to go to Galilee, and there they will see me.”"]], "Acts 1:6–11": [[6, "When they had gathered together they asked him, “Lord, are you at this time going to restore the kingdom to Israel?”"], [7, "He answered them, “It is not for you to know the times or seasons that the Father has established by his own authority."], [8, "But you will receive power when the holy Spirit comes upon you, and you will be my witnesses in Jerusalem, throughout Judea and Samaria, and to the ends of the earth.”"], [9, "When he had said this, as they were looking on, he was lifted up, and a cloud took him from their sight."], [10, "While they were looking intently at the sky as he was going, suddenly two men dressed in white garments stood beside them."], [11, "They said, “Men of Galilee, why are you standing there looking at the sky? This Jesus who has been taken up from you into heaven will return in the same way as you have seen him going into heaven.”"]], "Acts 2:1–13": [[1, "When the time for Pentecost was fulfilled, they were all in one place together."], [2, "And suddenly there came from the sky a noise like a strong driving wind, and it filled the entire house in which they were."], [3, "Then there appeared to them tongues as of fire, which parted and came to rest on each one of them."], [4, "And they were all filled with the holy Spirit and began to speak in different tongues, as the Spirit enabled them to proclaim."], [5, "Now there were devout Jews from every nation under heaven staying in Jerusalem."], [6, "At this sound, they gathered in a large crowd, but they were confused because each one heard them speaking in his own language."], [7, "They were astounded, and in amazement they asked, “Are not all these people who are speaking Galileans?"], [8, "Then how does each of us hear them in his own native language?"], [9, "We are Parthians, Medes, and Elamites, inhabitants of Mesopotamia, Judea and Cappadocia, Pontus and Asia,"], [10, "Phrygia and Pamphylia, Egypt and the districts of Libya near Cyrene, as well as travelers from Rome,"], [11, "both Jews and converts to Judaism, Cretans and Arabs, yet we hear them speaking in our own tongues of the mighty acts of God.”"], [12, "They were all astounded and bewildered, and said to one another, “What does this mean?”"], [13, "But others said, scoffing, “They have had too much new wine.”"]], "Revelation 12:1–6": [[1, "A great sign appeared in the sky, a woman clothed with the sun, with the moon under her feet, and on her head a crown of twelve stars."], [2, "She was with child and wailed aloud in pain as she labored to give birth."], [3, "Then another sign appeared in the sky; it was a huge red dragon, with seven heads and ten horns, and on its heads were seven diadems."], [4, "Its tail swept away a third of the stars in the sky and hurled them down to the earth. Then the dragon stood before the woman about to give birth, to devour her child when she gave birth."], [5, "She gave birth to a son, a male child, destined to rule all the nations with an iron rod. Her child was caught up to God and his throne."], [6, "The woman herself fled into the desert where she had a place prepared by God, that there she might be taken care of for twelve hundred and sixty days."]], "Revelation 12:1": [[1, "A great sign appeared in the sky, a woman clothed with the sun, with the moon under her feet, and on her head a crown of twelve stars."]], "Matthew 3:13–17": [[13, "Then Jesus came from Galilee to John at the Jordan to be baptized by him."], [14, "John tried to prevent him, saying, “I need to be baptized by you, and yet you are coming to me?”"], [15, "Jesus said to him in reply, “Allow it now, for thus it is fitting for us to fulfill all righteousness.” Then he allowed him."], [16, "After Jesus was baptized, he came up from the water and behold, the heavens were opened [for him], and he saw the Spirit of God descending like a dove [and] coming upon him."], [17, "And a voice came from the heavens, saying, “This is my beloved Son, with whom I am well pleased.”"]], "John 2:1–11": [[1, "On the third day there was a wedding in Cana in Galilee, and the mother of Jesus was there."], [2, "Jesus and his disciples were also invited to the wedding."], [3, "When the wine ran short, the mother of Jesus said to him, “They have no wine.”"], [4, "[And] Jesus said to her, “Woman, how does your concern affect me? My hour has not yet come.”"], [5, "His mother said to the servers, “Do whatever he tells you.”"], [6, "Now there were six stone water jars there for Jewish ceremonial washings, each holding twenty to thirty gallons."], [7, "Jesus told them, “Fill the jars with water.” So they filled them to the brim."], [8, "Then he told them, “Draw some out now and take it to the headwaiter.” So they took it."], [9, "And when the headwaiter tasted the water that had become wine, without knowing where it came from (although the servers who had drawn the water knew), the headwaiter called the bridegroom"], [10, "and said to him, “Everyone serves good wine first, and then when people have drunk freely, an inferior one; but you have kept the good wine until now.”"], [11, "Jesus did this as the beginning of his signs in Cana in Galilee and so revealed his glory, and his disciples began to believe in him."]], "Mark 1:14–15": [[14, "After John had been arrested, Jesus came to Galilee proclaiming the gospel of God:"], [15, "“This is the time of fulfillment. The kingdom of God is at hand. Repent, and believe in the gospel.”"]], "Matthew 17:1–8": [[1, "After six days Jesus took Peter, James, and John his brother, and led them up a high mountain by themselves."], [2, "And he was transfigured before them; his face shone like the sun and his clothes became white as light."], [3, "And behold, Moses and Elijah appeared to them, conversing with him."], [4, "Then Peter said to Jesus in reply, “Lord, it is good that we are here. If you wish, I will make three tents here, one for you, one for Moses, and one for Elijah.”"], [5, "While he was still speaking, behold, a bright cloud cast a shadow over them, then from the cloud came a voice that said, “This is my beloved Son, with whom I am well pleased; listen to him.”"], [6, "When the disciples heard this, they fell prostrate and were very much afraid."], [7, "But Jesus came and touched them, saying, “Rise, and do not be afraid.”"], [8, "And when the disciples raised their eyes, they saw no one else but Jesus alone."]], "Luke 22:14–20": [[14, "When the hour came, he took his place at table with the apostles."], [15, "He said to them, “I have eagerly desired to eat this Passover with you before I suffer,"], [16, "for, I tell you, I shall not eat it [again] until there is fulfillment in the kingdom of God.”"], [17, "Then he took a cup, gave thanks, and said, “Take this and share it among yourselves;"], [18, "for I tell you [that] from this time on I shall not drink of the fruit of the vine until the kingdom of God comes.”"], [19, "Then he took the bread, said the blessing, broke it, and gave it to them, saying, “This is my body, which will be given for you; do this in memory of me.”"], [20, "And likewise the cup after they had eaten, saying, “This cup is the new covenant in my blood, which will be shed for you."]]}/*END*/;
+const ref=r=>esc(r);
+const read=(r,open)=>SCR[r]?`<details class="sc"${open?" open":""}><summary>Read ${esc(r)}</summary><p>${SCR[r].map(([v,t])=>`<sup>${v}</sup>${esc(t).replace(/\n$/,"").replace(/\n/g,"<br>")}`).join(" ")}</p></details>`:"";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+function drawSVG(){
+  const pts=[];for(let i=0;i<54;i++)pts.push(G["L"+i]);
+  const loop="M"+G.medal[0]+","+G.medal[1]+" "+pts.map(p=>"L"+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+" Z";
+  let h=`<path d="${loop}" fill="none" stroke="#ffffff55" stroke-width="1.2"/>
+  <line x1="150" y1="${G.medal[1]}" x2="150" y2="410" stroke="#ffffff55" stroke-width="1.2"/>`;
+  for(const k in G){if(k==="medal"||k==="cross")continue;const[x,y,r]=G[k];
+    h+=`<g class="bd" data-b="${k}"><circle class="ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+5}" fill="none" stroke="var(--rose)" stroke-width="2" opacity="0"/><circle class="c" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.3).toFixed(1)}" fill="#fff" opacity=".55" pointer-events="none"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(r,11)}" fill="transparent"/></g>`}
+  const[mx,my]=G.medal;
+  h+=`<g class="bd" data-b="medal"><circle class="ring" cx="${mx}" cy="${my}" r="18" fill="none" stroke="var(--rose)" stroke-width="2" opacity="0"/><ellipse class="c" cx="${mx}" cy="${my}" rx="11" ry="13" stroke="#b8893a" stroke-width="1.5"/><text x="${mx}" y="${my+5}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="600" font-size="15" fill="#7a5a20" pointer-events="none">M</text></g>`;
+  h+=`<g class="bd" data-b="cross"><rect class="ring" x="128" y="400" width="44" height="64" rx="10" fill="none" stroke="var(--rose)" stroke-width="2" opacity="0"/><path class="c" d="M146 408h8v14h12v8h-12v30h-8v-30h-12v-8h12z" stroke="#b8893a" stroke-width="1"/><rect x="128" y="400" width="44" height="64" fill="transparent"/></g>`;
+  svg.innerHTML=h;
+}
+function paint(){
+  const cur=st.i<S.length?S[st.i].b:null;
+  svg.querySelectorAll(".bd").forEach(g=>{const b=g.dataset.b,c=g.querySelector(".c"),gold=b==="medal"||b==="cross";
+    const on=b===cur,done=st.i>=S.length||(!on&&last[b]<st.i&&!(b==="cross"&&st.i<S.length));
+    c.setAttribute("fill",on?"var(--rose)":done?(gold?"#f3cf86":"var(--petal)"):(gold?"var(--gold)":"var(--pearl)"));
+    c.setAttribute("opacity",on||done||gold?1:.8);
+    g.querySelector(".ring").setAttribute("opacity",on?.7:0)});
+  document.querySelector("#prog i").style.width=(Math.min(st.i,S.length)/S.length*100)+"%";
+}
+function streak(){const set=new Set(st.days);let n=0;const d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(!set.has(s))break;n++;d.setDate(d.getDate()-1)}return n}
+function pray(k,extra=""){const[t,x]=P[k];return `<div class="pr"><h3>${esc(t)}${extra}</h3>${st.words?`<p class="tx${k==="vr"?" vr":""}">${esc(x).replace(/\n/g,"<br>")}</p>`:""}</div>`}
+function render(){
+  const set=SETS[st.set];
+  $("sets").innerHTML=Object.entries(SETS).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${k===st.set}">${v.n}<small>${v.days}</small></button>`).join("");
+  $("fatima").checked=st.fatima;$("words").checked=st.words;
+  const b=$("body");
+  if(st.i>=S.length){const n=streak();
+    b.innerHTML=`<div class="done"><p class="ctx">${esc(set.n)} Mysteries</p><h2>Your rosary is complete</h2><p class="meta">May the peace of Christ be with you.</p>${n>1?`<p class="big">${n}</p><p class="meta">days in a row</p>`:""}<p class="meta">${st.days.length} ${st.days.length===1?"day":"days"} with a completed rosary</p></div>`;
+    $("next").textContent="Pray again";$("back").disabled=false;paint();save();return}
+  const s=S[st.i];let h="";
+  if(s.d!=null){const m=set.m[s.d];
+    h+=`<p class="ctx">${ORD[s.d]} ${esc(set.n)} Mystery</p><h2>${esc(m[0])}</h2><p class="meta">${ref(m[1])} · Fruit: <b>${esc(m[2])}</b></p>`+read(m[1],s.k==="our");
+    h+=`<div class="dots">${Array.from({length:10},(_,j)=>`<i class="${s.k==="hm"?(j<s.n?"d":j===s.n?"c":""):s.k==="glory"?"d":""}"></i>`).join("")}</div>`;
+  }else if(st.i<7){h+=`<p class="ctx">Opening prayers</p><h2>${esc(set.n)} Mysteries</h2><p class="meta">${s.k==="hm"?esc(INT[s.n]):"Prayed on "+esc(set.days)}</p>`+(st.i===0&&SNOTE[season(new Date())]?`<p class="sea">${SNOTE[season(new Date())]}</p>`:"")}
+  else{h+=`<p class="ctx">Closing prayers</p><h2>${s.end?"Go in peace":"Hail, Holy Queen"}</h2><p class="meta">${esc(set.n)} Mysteries</p>`}
+  if(s.k==="hm")h+=pray("hm",`<span>${s.n+1} of ${s.of}</span>`);
+  else if(s.k==="glory"){h+=pray("glory");if(st.fatima)h+=pray("fatima")}
+  else if(s.k==="our"&&s.d!=null)h+=pray("our");
+  else if(s.k==="queen"){h+=pray("queen");h+=pray("vr")}
+  else h+=pray(s.k);
+  b.innerHTML=h;
+  if(st.i===0){b.appendChild(SCH);b.appendChild(LEG)}
+  $("back").disabled=st.i===0;
+  $("next").textContent=st.i===S.length-1?"Amen":"Next";
+  paint();save();$("card").scrollTop=0;
+}
+function go(i){
+  if(st.i>=S.length&&i>S.length){st.i=0}else st.i=Math.max(0,Math.min(S.length,i));
+  if(st.i===S.length&&!st.days.includes(today()))st.days.push(today());
+  render();
+}
+$("next").onclick=()=>go(st.i>=S.length?S.length+1:st.i+1);
+$("back").onclick=()=>go(st.i-1);
+$("sets").onclick=e=>{const t=e.target.closest("button");if(t){st.set=t.dataset.s;render()}};
+svg.onclick=e=>{const g=e.target.closest(".bd");if(g){const b=g.dataset.b;go(b==="cross"&&st.i>=first.medal?S.length-1:first[b])}};
+$("fatima").onchange=e=>{st.fatima=e.target.checked;render()};
+$("words").onchange=e=>{st.words=e.target.checked;render()};
+let armT;$("reset").onclick=e=>{const r=e.currentTarget;if(r.classList.contains("arm")){clearTimeout(armT);r.classList.remove("arm");r.textContent="Start over";st.i=0;render()}else{r.classList.add("arm");r.textContent="Tap again to start over";armT=setTimeout(()=>{r.classList.remove("arm");r.textContent="Start over"},3000)}};
+addEventListener("keydown",e=>{if(e.target.closest("input,button"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();$("next").click()}if(e.key==="ArrowLeft")$("back").click()});
+let sx=null,sy=0;const card=$("card");
+card.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});
+card.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$("next"):$("back")).click()});
+const SCH=$("sched");SCH.remove();const LEG=$("legal");LEG.remove();LEG.style.marginTop="12px";SCH.style.margin="20px 0 0";
+drawSVG();
+const start=d=>{load(d);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(d=>start(d&&Object.keys(d).length?d:null)):start(null);
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>

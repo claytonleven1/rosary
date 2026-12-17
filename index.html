@@ -66,6 +66,10 @@ h3 span{color:var(--rose);font-size:calc(22px*var(--fs,1));font-family:'Cormoran
 #size{display:flex;align-items:center;gap:6px}
 #size button{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 #size button.up{font-size:20px}
+#theme{display:flex;align-items:center;gap:8px}
+#theme span{display:flex;background:var(--chip);border-radius:12px;padding:3px}
+#theme button{height:38px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+#theme button[aria-pressed=true]{background:var(--rose);color:#fff}
 #reset{margin-left:auto;background:none;border:0;color:var(--soft);font:500 14px Inter,sans-serif;min-height:44px;cursor:pointer;text-decoration:underline}
 #reset.arm{color:var(--rose)}
 nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:10px;padding:10px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--bg)}
@@ -95,6 +99,7 @@ button:disabled{opacity:.4;cursor:default}
         <label><input type="checkbox" id="fatima" checked> Fatima prayer</label>
         <label><input type="checkbox" id="words" checked> Show prayer words</label>
         <div id="size" role="group" aria-label="Text size">Text size <button type="button" id="smaller" aria-label="Smaller text">A</button><button type="button" id="larger" class="up" aria-label="Larger text">A</button></div>
+        <div id="theme" role="group" aria-label="Appearance">Appearance <span><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
         <button id="reset" type="button">Start over</button>
       </div>
       <div class="sched" id="sched"><h4>Which mysteries on which day</h4>
@@ -126,6 +131,8 @@ sorrowful:{n:"Sorrowful",days:"Tue · Fri",m:[["The Agony in the Garden","Matthe
 glorious:{n:"Glorious",days:"Wed · Sun",m:[["The Resurrection","Matthew 28:1–10","Faith"],["The Ascension","Acts 1:6–11","Hope"],["The Descent of the Holy Spirit","Acts 2:1–13","Love of God"],["The Assumption of Mary","Revelation 12:1–6","Grace of a holy death"],["The Coronation of Mary","Revelation 12:1","Trust in Mary's intercession"]]},
 luminous:{n:"Luminous",days:"Thu",m:[["The Baptism in the Jordan","Matthew 3:13–17","Openness to the Holy Spirit"],["The Wedding at Cana","John 2:1–11","To Jesus through Mary"],["The Proclamation of the Kingdom","Mark 1:14–15","Repentance"],["The Transfiguration","Matthew 17:1–8","Desire for holiness"],["The Institution of the Eucharist","Luke 22:14–20","Adoration"]]}
 };
+const ROOT=document.documentElement,THEME0=ROOT.getAttribute("data-theme");
+function applyTheme(){const t=st.theme||"auto";if(t==="auto"){THEME0?ROOT.setAttribute("data-theme",THEME0):ROOT.removeAttribute("data-theme")}else ROOT.setAttribute("data-theme",t);document.querySelectorAll("#theme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t))}
 const SIZES=[0.85,1,1.15,1.3,1.5,1.75];
 const DAY=["glorious","joyful","sorrowful","glorious","luminous","sorrowful","joyful"];
 const dd=(y,m,d)=>new Date(y,m,d);
@@ -206,7 +213,7 @@ function render(){
   const set=SETS[st.set];
   $("sets").innerHTML=Object.entries(SETS).map(([k,v])=>`<button type="button" data-s="${k}" aria-pressed="${k===st.set}">${v.n}<small>${v.days}</small></button>`).join("");
   $("fatima").checked=st.fatima;$("words").checked=st.words;
-  const fi=Math.max(0,Math.min(SIZES.length-1,st.fs??1));document.documentElement.style.setProperty("--fs",SIZES[fi]);$("smaller").disabled=fi===0;$("larger").disabled=fi===SIZES.length-1;
+  const fi=Math.max(0,Math.min(SIZES.length-1,st.fs??1));document.documentElement.style.setProperty("--fs",SIZES[fi]);$("smaller").disabled=fi===0;applyTheme();$("larger").disabled=fi===SIZES.length-1;
   const b=$("body");
   if(st.i>=S.length){const n=streak();
     b.innerHTML=`<div class="done"><p class="ctx">${esc(set.n)} Mysteries</p><h2>Your rosary is complete</h2><p class="meta">May the peace of Christ be with you.</p>${n>1?`<p class="big">${n}</p><p class="meta">days in a row</p>`:""}<p class="meta">${st.days.length} ${st.days.length===1?"day":"days"} with a completed rosary</p></div>`;
@@ -240,6 +247,7 @@ svg.onclick=e=>{const g=e.target.closest(".bd");if(g){const b=g.dataset.b;go(b==
 $("fatima").onchange=e=>{st.fatima=e.target.checked;render()};
 $("words").onchange=e=>{st.words=e.target.checked;render()};
 const resize=d=>{const t=$("card").scrollTop;st.fs=Math.max(0,Math.min(SIZES.length-1,(st.fs??1)+d));render();$("card").scrollTop=t};
+$("theme").onclick=e=>{const t=e.target.closest("button");if(t){st.theme=t.dataset.t;applyTheme();save()}};
 $("smaller").onclick=()=>resize(-1);$("larger").onclick=()=>resize(1);
 let armT;$("reset").onclick=e=>{const r=e.currentTarget;if(r.classList.contains("arm")){clearTimeout(armT);r.classList.remove("arm");r.textContent="Start over";st.i=0;render()}else{r.classList.add("arm");r.textContent="Tap again to start over";armT=setTimeout(()=>{r.classList.remove("arm");r.textContent="Start over"},3000)}};
 addEventListener("keydown",e=>{if(e.target.closest("input,button"))return;if(e.key==="ArrowRight"||e.key===" "){e.preventDefault();$("next").click()}if(e.key==="ArrowLeft")$("back").click()});
